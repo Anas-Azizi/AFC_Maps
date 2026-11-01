@@ -46,7 +46,7 @@ dataRouter.post('/submissions', authRequired, (req, res) => {
 
 // تحديث مقترح على محل موجود (موقع جديد و/أو ملاحظة و/أو اسم مقترح و/أو إلغاء نهائي) من المندوب
 dataRouter.post('/updates', authRequired, (req, res) => {
-  const { storeId, storeName, lat, lng, note, newName, cancel, actionAt } = req.body || {};
+  const { storeId, storeName, code, lat, lng, note, newName, cancel, actionAt } = req.body || {};
   const hasLocation = typeof lat === 'number' && typeof lng === 'number';
   const hasNote = typeof note === 'string' && note.trim().length > 0;
   const hasNewName = typeof newName === 'string' && newName.trim().length > 0;
@@ -55,8 +55,9 @@ dataRouter.post('/updates', authRequired, (req, res) => {
     return res.status(400).json({ error: 'اسم المحل مع موقع جديد أو ملاحظة أو اسم مقترح أو إلغاء مطلوبة' });
   }
   const info = db
-    .prepare('INSERT INTO store_updates (store_id, store_name, new_lat, new_lng, note, new_name, cancel, action_at, user_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
-    .run(storeId ?? null, storeName.trim(), hasLocation ? lat : null, hasLocation ? lng : null,
+    .prepare('INSERT INTO store_updates (store_id, store_name, code, new_lat, new_lng, note, new_name, cancel, action_at, user_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+    .run(storeId ?? null, storeName.trim(), typeof code === 'number' ? code : null,
+      hasLocation ? lat : null, hasLocation ? lng : null,
       hasNote ? note.trim() : null, hasNewName ? newName.trim() : null, hasCancel ? 1 : 0,
       parseActionAt(actionAt), req.user.id);
   res.status(201).json({ id: info.lastInsertRowid });

@@ -164,6 +164,10 @@ db.exec('CREATE INDEX IF NOT EXISTS idx_stores_code ON stores(code)');
   if (scols.length && !scols.some((c) => c.name === 'action_at')) {
     db.exec('ALTER TABLE store_updates ADD COLUMN action_at TEXT');
   }
+  // كود الزبون كما أرسله التطبيق — أثبت من store_id الذي قد يتغير بعد إعادة الاستيراد
+  if (scols.length && !scols.some((c) => c.name === 'code')) {
+    db.exec('ALTER TABLE store_updates ADD COLUMN code INTEGER');
+  }
 }
 
 // وقت تنفيذ الإجراء على جهاز المندوب (قد يسبق وقت المزامنة عند العمل أوفلاين)

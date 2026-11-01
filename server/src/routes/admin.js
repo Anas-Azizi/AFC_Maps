@@ -485,11 +485,17 @@ function stripEmbeddedCode(name) {
   return clean || name;
 }
 
+// استخراج كود مدمج في الاسم (اتفاقية التسمية القديمة) عند غياب الكود المخزن
+function extractEmbeddedCode(name) {
+  const m = /\d{3,}/.exec(name || '');
+  return m ? Number(m[0]) : null;
+}
+
 adminRouter.get('/updates', (req, res) => {
   const archived = req.query.archived === '1' ? 1 : 0;
   const rows = db
     .prepare(`SELECT s.id, s.store_id AS storeId, s.store_name AS storeName,
-              st.code AS storeCode,
+              COALESCE(s.code, st.code) AS storeCode,
               s.new_lat AS newLat, s.new_lng AS newLng, s.note,
               s.new_name AS newName, s.cancel,
               s.action_at AS actionAt,
@@ -499,7 +505,11 @@ adminRouter.get('/updates', (req, res) => {
               LEFT JOIN stores st ON st.id = s.store_id
               WHERE s.archived = ? ORDER BY s.created_at DESC`)
     .all(archived)
-    .map((r) => ({ ...r, storeName: stripEmbeddedCode(r.storeName) }));
+    .map((r) => ({
+      ...r,
+      storeName: stripEmbeddedCode(r.storeName),
+      storeCode: r.storeCode ?? extractEmbeddedCode(r.storeName),
+    }));
   res.json(rows);
 });
 

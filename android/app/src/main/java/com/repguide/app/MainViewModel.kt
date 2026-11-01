@@ -288,7 +288,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             try {
                 ApiClient.submitStoreUpdate(
                     Prefs.serverUrl(ctx), token, u.storeId, u.storeName, u.lat, u.lng, u.note,
-                    ctx.getString(R.string.error_unknown), u.newName, u.cancel, u.createdAt
+                    ctx.getString(R.string.error_unknown), u.newName, u.cancel, u.createdAt, u.code
                 )
                 dao.deletePendingUpdate(u.id)
             } catch (e: ApiClient.ApiException) {
@@ -312,7 +312,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         val ctx = getApplication<Application>()
         viewModelScope.launch {
             val entity = PendingUpdateEntity(
-                storeId = store.id, storeName = store.name,
+                storeId = store.id, storeName = store.name, code = store.code,
                 lat = lat, lng = lng, note = note,
                 newName = newName, cancel = cancel,
                 createdAt = System.currentTimeMillis()
@@ -324,7 +324,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                     withContext(Dispatchers.IO) {
                         ApiClient.submitStoreUpdate(
                             Prefs.serverUrl(ctx), token, store.id, store.name, lat, lng, note,
-                            ctx.getString(R.string.error_unknown), newName, cancel, entity.createdAt
+                            ctx.getString(R.string.error_unknown), newName, cancel, entity.createdAt, store.code
                         )
                     }
                 } catch (e: ApiClient.ApiException) {

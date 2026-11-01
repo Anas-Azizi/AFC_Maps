@@ -72,6 +72,7 @@ data class PendingUpdateEntity(
     @PrimaryKey(autoGenerate = true) val id: Int = 0,
     val storeId: Int?,
     val storeName: String,
+    val code: Int? = null,
     val lat: Double?,
     val lng: Double?,
     val note: String?,

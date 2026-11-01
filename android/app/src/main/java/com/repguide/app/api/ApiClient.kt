@@ -119,11 +119,13 @@ object ApiClient {
         unknownError: String,
         newName: String? = null,
         cancel: Boolean = false,
-        actionAt: Long? = null
+        actionAt: Long? = null,
+        code: Int? = null
     ) {
         val payload = JSONObject()
             .put("storeName", storeName)
         storeId?.let { payload.put("storeId", it) }
+        code?.let { payload.put("code", it) }
         lat?.let { payload.put("lat", it) }
         lng?.let { payload.put("lng", it) }
         note?.let { payload.put("note", it) }
